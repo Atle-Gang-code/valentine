@@ -1,0 +1,710 @@
+/* CSS Variables - Will be updated by JavaScript */
+:root {
+    /* Colors */
+    --background-color-1: #ffafbd;
+    --background-color-2: #ffc3a0;
+    --button-color: #ff6b6b;
+    --button-hover: #ff8787;
+    --text-color: #ff4757;
+
+    /* Animations */
+    --float-duration: 15s;
+    --float-distance: 50px;
+    --bounce-speed: 0.5s;
+    --heart-explosion-size: 1.5;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, var(--background-color-1), var(--background-color-2));
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 600px;
+    margin: 20px;
+    overflow: visible !important;
+}
+
+.floating-elements {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.heart, .bear {
+    position: absolute;
+    font-size: 2rem;
+    animation: float var(--float-duration) linear infinite;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(100vh) translateX(0);
+    }
+    100% {
+        transform: translateY(-100px) translateX(var(--float-distance));
+    }
+}
+
+.cute-btn {
+    background: var(--button-color);
+    border: none;
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 20px;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.18s, background 0.22s;
+    will-change: transform, left, top;
+}
+
+.cute-btn:hover {
+    transform: scale(1.08);
+    background: var(--button-hover);
+}
+
+/* Quick visual dodge used when the button jumps — very short animation */
+.cute-btn.quick-dodge {
+    animation: quickDodge 220ms cubic-bezier(.2,.9,.2,1);
+}
+@keyframes quickDodge {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-8px) scale(0.96); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+.hidden {
+    display: none;
+}
+
+.disabled-btn {
+    opacity: 0.7;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.secret-answer {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    margin-top: 0;
+    opacity: 0.2;
+    transition: opacity 0.3s;
+    transform: scale(0.7);
+    z-index: 2;
+    animation: subtle-hint 2s infinite alternate;
+    animation-delay: 5s;
+}
+
+.secret-answer .cute-btn {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+}
+
+.secret-answer:hover {
+    opacity: 1;
+    animation: none;
+}
+
+/* Modal overlays for follow-up and question */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    padding: 24px;
+}
+.modal-overlay.hidden { display: none; }
+
+/* Mandatory music gate that blocks interaction until music starts */
+.music-gate-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4000;
+    padding: 24px;
+}
+.music-gate-overlay.hidden { display: none; }
+.music-gate {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), #fff);
+    padding: 28px 20px;
+    border-radius: 18px;
+    text-align: center;
+    max-width: 420px;
+    width: 92%;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+.music-gate-title { font-size: 1.2rem; color: var(--text-color); margin-bottom: 10px; }
+.music-gate-text { font-size: 1rem; margin-bottom: 16px; color: #444; }
+.music-gate .cute-btn { font-size: 1.05rem; padding: 12px 20px; min-width: 180px; }
+.music-gate .small { font-size: 0.85rem; margin-top: 12px; color: rgba(0,0,0,0.45); }
+
+@media (max-width: 420px) {
+    .music-gate .cute-btn { min-width: 140px; }
+}
+
+.modal {
+    background: white;
+    padding: 18px 18px;
+    border-radius: 14px;
+    max-width: 420px;
+    width: 92%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+    text-align: center;
+}
+.modal-title {
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+}
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 6px;
+}
+.modal .cute-btn { width: auto; min-width: 92px; }
+
+/* Interstitial compatibility (kept for theme backward-compat) */
+.interstitial {
+    display: none;
+}
+
+.love-meter {
+    position: relative;
+    width: 100%;
+    margin: 20px auto;
+    overflow: visible;
+    padding: 10px 0;
+}
+
+.love-meter p {
+    font-size: 1.2em;
+    margin: 15px 0;
+    color: var(--text-color);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.slider {
+    width: 100%;
+    height: 25px;
+    background: linear-gradient(to right, #ff6b6b, #ff8787, #ffb8b8);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    position: relative;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.2);
+    transition: all 0.3s ease;
+}
+
+.slider:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.3);
+}
+
+/* Ensure track is visible */
+.slider::-webkit-slider-runnable-track,
+.slider::-moz-range-track {
+    width: 100%;
+    height: 25px;
+    background: linear-gradient(to right, #ff6b6b, #ff8787, #ffb8b8);
+    border-radius: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Ensure thumb is properly styled */
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #ff4757, #ff6b6b);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(255, 71, 87, 0.3);
+    position: relative;
+    z-index: 10;
+    margin-top: -5px;
+    border: 3px solid white;
+    transition: all 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+}
+
+.slider::-moz-range-thumb {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #ff4757, #ff6b6b);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(255, 71, 87, 0.3);
+    position: relative;
+    z-index: 10;
+    border: 3px solid white;
+    transition: all 0.2s ease;
+}
+
+.slider::-moz-range-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+}
+
+#extraLove {
+    color: #ff6b6b;
+    font-weight: bold;
+    animation: bounce 0.5s infinite alternate;
+    display: block;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(255, 107, 107, 0.1);
+    text-shadow: 0 2px 4px rgba(255, 71, 87, 0.2);
+    transition: all 0.3s ease;
+    margin-top: 5px;
+}
+
+#extraLove.super-love {
+    background: rgba(255, 107, 107, 0.2);
+    font-size: 1.2em;
+    padding: 8px 15px;
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.2);
+}
+
+#loveValue {
+    font-weight: bold;
+    color: #ff4757;
+    font-size: 1.3em;
+    transition: all 0.3s ease;
+}
+
+.love-value-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+@keyframes bounce {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.2);
+    }
+}
+
+.hearts-explosion {
+    font-size: 2rem;
+    animation: explode 1s ease-out forwards;
+    margin-top: 30px;
+}
+
+@keyframes explode {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(var(--heart-explosion-size));
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+h1, h2 {
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+}
+
+h1 {
+    color: #ff6b6b;
+    margin-bottom: 2rem;
+}
+
+h2 {
+    color: #ff8787;
+}
+
+.super-love {
+    font-size: 1.5em;
+    color: #ff4757;
+    font-weight: bold;
+    transform: scale(1.2);
+    display: inline-block;
+    text-shadow: 2px 2px 4px rgba(255, 71, 87, 0.3);
+}
+
+
+.celebration-text {
+    font-size: 3em;
+    color: #ff4757;
+    font-weight: bold;
+    margin: 30px 0;
+    animation: bounce var(--bounce-speed) infinite alternate;
+    text-shadow: 2px 2px 4px rgba(255, 71, 87, 0.3);
+}
+
+/* Yes image shown after user clicks YES */
+.yes-image {
+    display: block;
+    margin: 0 auto 20px;
+    max-width: 280px;
+    width: 80%;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transform: translateY(-6px);
+    animation: popIn 360ms cubic-bezier(.2,.9,.2,1);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.85) translateY(-10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 14px;
+    top: -10vh;
+    z-index: 2000;
+    opacity: 0.95;
+    transform: rotate(10deg);
+    border-radius: 2px;
+    animation: fall 2.6s linear forwards;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 1; }
+}
+
+@keyframes subtle-hint {
+    0% { opacity: 0.2; }
+    100% { opacity: 0.3; }
+}
+
+.music-controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.music-btn {
+    background: var(--button-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.music-btn:hover {
+    transform: scale(1.05);
+    background: var(--button-hover);
+}
+
+/* ----------------------------- */
+/* Mobile / small-screen tweaks  */
+/* ----------------------------- */
+@media (max-width: 600px) {
+    :root {
+        --float-distance: 30px;
+        --bounce-speed: 0.45s;
+    }
+
+    body {
+        padding: 12px 8px;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+        width: calc(100vw - 28px);
+        max-width: 720px;
+        padding: 1.25rem 1rem;
+        border-radius: 16px;
+        margin: 12px auto;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+        margin-bottom: 1.25rem;
+    }
+
+    h2 {
+        font-size: 1.05rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .cute-btn {
+        font-size: 0.95rem;
+        padding: 10px 14px;
+        min-width: 110px;
+        display: inline-flex;
+        width: min(86%, 260px);
+        max-width: 260px;
+        box-sizing: border-box;
+        margin: 10px auto;
+        justify-content: center;
+    }
+
+    /* Stack final action buttons vertically on small screens but keep them constrained and centered */
+    #question3 .cute-btn,
+    #question1 .cute-btn {
+        display: flex;
+        justify-content: center;
+        width: min(86%, 280px);
+        max-width: 280px;
+        margin: 10px auto;
+    }
+
+    .love-meter {
+        padding: 8px 0;
+    }
+
+    .slider {
+        height: 34px;
+        border-radius: 20px;
+    }
+
+    /* Bigger slider thumb for touch */
+    .slider::-webkit-slider-thumb {
+        width: 44px;
+        height: 44px;
+        margin-top: -9px;
+    }
+    .slider::-moz-range-thumb {
+        width: 44px;
+        height: 44px;
+    }
+
+    #extraLove {
+        font-size: 0.95rem;
+        padding: 6px 10px;
+    }
+
+    .secret-answer {
+        bottom: 14px;
+        right: 14px;
+        transform: scale(0.95);
+        opacity: 0.28;
+    }
+
+    .heart, .bear {
+        font-size: 1.35rem;
+    }
+
+    .yes-image {
+        max-width: 92%;
+        width: 92%;
+    }
+
+    .music-controls {
+        right: 12px;
+        top: 12px;
+    }
+
+    /* Reduce visual noise for reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+        .heart, .bear, .floating-elements, .confetti { animation: none !important; }
+    }
+}
+
+/* Slightly larger layout for small tablets */
+@media (min-width: 601px) and (max-width: 900px) {
+    .container { width: 92%; padding: 1.5rem; }
+    .heart, .bear { font-size: 1.6rem; }
+} 
+
+/* Override: force smaller, fixed-ish button widths on narrow phones so the No button is easier to dodge */
+@media (max-width: 420px) {
+  .cute-btn {
+    width: 110px !important;
+    min-width: 110px !important;
+    padding: 6px 8px !important;
+    font-size: 13px !important;
+    height: 44px !important;
+  }
+  .cute-btn.final-yes { width: 120px !important; min-width: 120px !important; }
+
+  /* Specifically reduce final Yes/No buttons so they appear smaller on narrow screens */
+  #yesBtn3, #noBtn3 {
+    width: 88px !important;
+    min-width: 88px !important;
+    padding: 6px 6px !important;
+    font-size: 12px !important;
+    height: 44px !important; /* keep accessible tap height */
+  }
+  /* keep the opening CTA slightly larger than final answer buttons */
+  #yesBtn1 { width: 120px !important; min-width: 120px !important; }
+
+  /* Make the celebration image smaller on narrow phones */
+  .yes-image,
+  img.responsive,
+  #celebration img {
+    max-width: 160px !important;
+    width: 72% !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .cute-btn {
+    width: 96px !important;
+    min-width: 96px !important;
+    padding: 6px 6px !important;
+    font-size: 13px !important;
+    height: 44px !important;
+  }
+  .cute-btn.final-yes { width: 104px !important; min-width: 104px !important; }
+
+  /* Even smaller final answer buttons on very narrow screens */
+  #yesBtn3, #noBtn3 {
+    width: 78px !important;
+    min-width: 78px !important;
+    padding: 5px 6px !important;
+    font-size: 12px !important;
+    height: 40px !important;
+  }
+  #yesBtn1 { width: 100px !important; min-width: 100px !important; }
+
+  /* Even smaller image on very narrow screens */
+  .yes-image,
+  img.responsive,
+  #celebration img {
+    max-width: 140px !important;
+    width: 70% !important;
+    height: auto !important;
+  }
+}
+
+/* --- Responsive adjustments for narrow phones --- */
+@media (max-width: 480px) {
+  :root {
+    /* scale down base sizes */
+    --container-padding: 16px;
+    --title-size: 1.9rem;
+    --section-title-size: 1.2rem;
+    --btn-height: 48px;        /* comfortable tap target */
+    --btn-font-size: 16px;
+    --btn-max-width: 260px;    /* prevent full-width buttons */
+    --celebration-img-max: 68%;/* image smaller on phones */
+  }
+
+  .container {
+    padding: var(--container-padding);
+    gap: 14px;
+  }
+
+  h1#valentineTitle {
+    font-size: var(--title-size);
+    line-height: 1.05;
+  }
+
+  .question-section h2 {
+    font-size: var(--section-title-size);
+  }
+
+  /* Buttons: narrower, not full width, centered */
+  .cute-btn {
+    height: var(--btn-height);
+    min-height: var(--btn-height);
+    font-size: var(--btn-font-size);
+    padding: 0 18px;
+    width: min(84%, var(--btn-max-width));
+    max-width: var(--btn-max-width);
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+  }
+
+  /* Final-yes slightly larger but still constrained */
+  .cute-btn.final-yes {
+    width: min(86%, 260px);
+    max-width: 260px;
+  }
+
+  /* Love meter: keep thumb reachable but visually smaller */
+  .love-meter .slider {
+    height: 28px;
+  }
+  .love-meter .slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+  .love-meter .slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Celebration image — smaller and centered */
+  #celebration img,
+  .celebration img,
+  img.responsive {
+    max-width: var(--celebration-img-max);
+    height: auto;
+    display: block;
+    margin: 12px auto;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  }
+
+  /* Float/controls adjustments so they don't overlap */
+  #musicControls {
+    top: 10px;
+    right: 10px;
+  }
+  #musicToggle {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  /* Reduce decorative floating elements on very small screens */
+  .floating-elements { opacity: 0.9; pointer-events: none; }
+}
+
+/* Very small devices (narrow phones) */
+@media (max-width: 360px) {
+  :root {
+    --title-size: 1.7rem;
+    --section-title-size: 1.05rem;
+    --btn-height: 44px;
+    --btn-font-size: 15px;
+    --btn-max-width: 220px;
+    --celebration-img-max: 60%;
+  }
+
+  .cute-btn {
+    border-radius: 10px;
+    padding: 0 14px;
+  }
+} 
